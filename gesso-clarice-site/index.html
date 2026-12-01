@@ -336,8 +336,8 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
       </div>
       <aside class="panel rv" aria-live="polite" aria-label="Resumo do projeto">
         <p class="lbl">Prazo estimado de entrega</p>
-        <p class="prazo" id="sPrazo">2 dias</p>
-        <p class="sub" id="prazoSub">para o forro, na média de 15 m² por dia</p>
+        <p class="prazo" id="sPrazo">3 dias</p>
+        <p class="sub" id="prazoSub">forro 2 dias (15 m² por dia) + pintura 1 dia (20 m² por dia)</p>
         <dl>
           <div><dt>Cidade</dt><dd id="sCidade">Votorantim</dd></div>
           <div><dt>Ambientes</dt><dd id="sAmb">Sala</dd></div>
@@ -364,7 +364,7 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
       <details class="rv"><summary>Como recebo o valor do meu projeto?</summary><p>Envie suas escolhas do simulador no WhatsApp. Respondemos com uma estimativa e sugestões. O valor fechado vem por escrito depois da visita técnica gratuita, com a medição exata.</p></details>
       <details class="rv"><summary>O material está incluso?</summary><p>O orçamento por escrito lista tudo o que está incluso, material e mão de obra, sem letra miúda.</p></details>
       <details class="rv"><summary>Vocês instalam LED e spots?</summary><p>Sim. No pacote completo instalamos spots, perfis de LED, sancas iluminadas e cortineiros, com a fiação passando por dentro do forro. A quantidade de pontos é definida na visita.</p></details>
-      <details class="rv"><summary>Quanto tempo leva?</summary><p>Em média 15 m² de forro por dia. Uma sala de 20 m² fica com o forro pronto em 2 dias. Pintura e elétrica somam alguns dias, combinados no orçamento.</p></details>
+      <details class="rv"><summary>Quanto tempo leva?</summary><p>O forro anda em média 15 m² por dia e a pintura 20 m² por dia. Uma sala de 20 m² leva 2 dias de forro e 1 dia de pintura: 3 dias no total. A elétrica é combinada no orçamento.</p></details>
       <details class="rv"><summary>Como funciona o pagamento?</summary><p>50% quando chegamos com o material na sua casa e 50% quando terminamos o serviço. Aceitamos Pix, dinheiro e cartão.</p></details>
       <details class="rv"><summary>Tem garantia?</summary><p>Sim. O serviço executado tem garantia de 1 ano.</p></details>
       <details class="rv"><summary>Quais cidades vocês atendem?</summary><p>Votorantim e Sorocaba, em São Paulo.</p></details>
@@ -386,7 +386,7 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
 <a class="btn btn-wa btn-xl fab escondido" id="fab" href="#" data-wa="rapido"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
 </svg>Quero um teto assim na minha casa</a>
-<div class="mbar escondido" id="mbar"><div class="msum"><small>Prazo estimado</small><b id="mPrazo">2 dias</b></div><a class="btn btn-wa" href="#" data-wa="mbar" id="mBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div class="mbar escondido" id="mbar"><div class="msum"><small>Prazo estimado</small><b id="mPrazo">3 dias</b></div><a class="btn btn-wa" href="#" data-wa="mbar" id="mBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
 </svg><span id="mTxt">Quero um teto assim</span></a></div>
 
@@ -402,9 +402,12 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
 <script>
 (function(){
   'use strict';
-  var WA='5515988319476',M2DIA=15;
+  var WA='5515988319476',M2DIA=15,M2PINT=20;
   var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-  var dias=function(m2){var d=Math.max(1,Math.ceil(m2/M2DIA));return d+(d===1?' dia':' dias')};
+  var nd=function(d){return d+(d===1?' dia':' dias')};
+  var dForro=function(m2){return Math.max(1,Math.ceil(m2/M2DIA))},dPint=function(m2){return Math.max(1,Math.ceil(m2/M2PINT))};
+  /* Prazo total: forro (15 m² por dia) + pintura (20 m² por dia) quando o pacote tem pintura. */
+  function prazo(){var f=dForro(S.m2),p=S.pacote==='1'?0:dPint(S.m2);return{f:f,p:p,t:f+p}}
 
   /* Origem: quem chega pelo anúncio do Google traz gclid ou utm na URL. */
   var anuncio=false;
@@ -423,8 +426,8 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
   var S={cidade:'Votorantim',ambiente:['Sala'],pacote:'2',m2:20};
   var PAC={'1':'Somente drywall','2':'Drywall + pintura pronta','3':'Completo 3 em 1: drywall + pintura + elétrica/LED'};
   function atualiza(){
-    $('#sPrazo').textContent=dias(S.m2);$('#mPrazo').textContent=dias(S.m2);
-    $('#prazoSub').textContent=S.pacote==='1'?'para o forro, na média de 15 m² por dia':'para o forro; pintura'+(S.pacote==='3'?' e elétrica somam':' soma')+' alguns dias, combinados no orçamento';
+    var pz=prazo();$('#sPrazo').textContent=nd(pz.t);$('#mPrazo').textContent=nd(pz.t);
+    $('#prazoSub').textContent=S.pacote==='1'?'forro: 15 m² por dia':'forro '+nd(pz.f)+' (15 m² por dia) + pintura '+nd(pz.p)+' (20 m² por dia)'+(S.pacote==='3'?'; a elétrica é combinada no orçamento':'');
     $('#sCidade').textContent=S.cidade;$('#sAmb').textContent=ambTxt();$('#sPac').textContent=PAC[S.pacote];$('#sM2').textContent=S.m2+' m²';
     var u=$('#upsell');
     if(S.pacote==='1'){u.hidden=false;u.innerHTML='Quer receber o teto já pintado e pronto para usar? <button type="button" class="lnk" data-up="2">Incluir pintura</button>'}
@@ -432,7 +435,7 @@ dialog p{color:var(--mut);margin-top:12px;font-size:.95rem}
     else u.hidden=true;
     $$('#chips .chip').forEach(function(c){c.setAttribute('aria-pressed',String(Number(c.dataset.m)===S.m2))});
   }
-  function msgSim(){return'Olá, Gesso Clarice! Montei meu projeto no simulador do site:\n• Cidade: '+S.cidade+'\n• Ambientes: '+ambTxt()+'\n• Pacote: '+PAC[S.pacote]+'\n• Metragem aproximada: '+S.m2+' m²\n• Prazo estimado do forro: '+dias(S.m2)+'\n\nGostaria de receber a estimativa de valor e sugestões de iluminação para esse espaço.'}
+  function msgSim(){return'Olá, Gesso Clarice! Montei meu projeto no simulador do site:\n• Cidade: '+S.cidade+'\n• Ambientes: '+ambTxt()+'\n• Pacote: '+PAC[S.pacote]+'\n• Metragem aproximada: '+S.m2+' m²\n• Prazo estimado: '+(function(){var pz=prazo();return nd(pz.t)+(pz.p?' (forro '+nd(pz.f)+' + pintura '+nd(pz.p)+')':'')})()+'\n\nGostaria de receber a estimativa de valor e sugestões de iluminação para esse espaço.'}
   /* Ambientes: pode marcar mais de um. "Todos os cômodos" desmarca os outros, e marcar um cômodo desmarca "Todos". Sempre fica pelo menos um. */
   var TODOS='Todos os cômodos';
   function ambTxt(){var a=S.ambiente;return a.length<2?a[0]:a.slice(0,-1).join(', ')+' e '+a[a.length-1]}
